@@ -12,7 +12,7 @@ class CampaignShowRequest extends FormRequest
             return to_route('campaigns.show', ['campaign' => $this->route('campaign'), 'what' => 'statistics']);
         }
 
-        return;
+        return null;
     }
     
     /**
@@ -20,7 +20,6 @@ class CampaignShowRequest extends FormRequest
      */
     public function authorize()
     {
-        $campaign = $this->route('campaign');
         $what = $this->route('what') ?: 'statistics';
         
         abort_unless(in_array($what, ['open', 'clicked', 'statistics']), 404);

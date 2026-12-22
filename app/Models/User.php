@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable //implements MustVerifyEmail //- se descomentar esse cara, ele vai pedir pra validar o e-mail qdo fizer o registro
+// Implement Illuminate\Contracts\Auth\MustVerifyEmail to require e-mail verification on sign up.
+class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;

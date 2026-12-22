@@ -19,7 +19,9 @@ class CampaignSeeder extends Seeder
             $emailList = EmailList::query()->inRandomOrder()->first();
             $template = Template::query()->inRandomOrder()->first();
 
-            Campaign::factory()->create([
+            Campaign::factory()
+                ->when(fake()->boolean(30), fn ($factory) => $factory->trashed())
+                ->create([
                 'email_list_id' => $emailList->id,
                 'template_id' => $template->id
             ]);

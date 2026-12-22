@@ -3,31 +3,34 @@
 namespace App\Http\Controllers;
 
 use App\Models\CampaignMail;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class TrackingController extends Controller
 {
-    public function openings(CampaignMail $mail)
+    /** 1x1 transparent GIF returned by the open-tracking pixel. */
+    private const PIXEL = 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+    public function openings(CampaignMail $mail): Response
     {
-        if(!$mail->campaign->track_open){
-            return;
+        if ($mail->campaign->track_open) {
+            $mail->increment('openings');
         }
-        
-        $mail->openings++;
-        $mail->save();
+
+        return response(base64_decode(self::PIXEL), 200, [
+            'Content-Type' => 'image/gif',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+        ]);
     }
 
-    public function clicks(CampaignMail $mail)
+    public function clicks(Request $request, CampaignMail $mail): RedirectResponse
     {
-        if(!$mail->campaign->track_click){
-            return;
+        if ($mail->campaign->track_click) {
+            $mail->increment('clicks');
         }
 
-        $mail->clicks++;
-        $mail->save();
-
-        return redirect()->away(
-            request()->get('f')
-        );
+        // The destination is part of the signed URL, so it cannot be tampered with.
+        return redirect()->away($request->query('f'));
     }
 }

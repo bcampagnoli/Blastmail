@@ -4,5 +4,7 @@
 
 {{ __('Thanks') }},<br>
 {{ config('app.name') }}
-<img src="{{ route('tracking.openings', $mail) }}" style="display:none">
+@if ($campaign->track_open)
+<img src="{{ $openingsUrl }}" width="1" height="1" alt="" style="border:0;width:1px;height:1px;">
+@endif
 </x-mail::message>
