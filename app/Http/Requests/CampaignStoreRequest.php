@@ -2,137 +2,103 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use App\Models\Template;
-use Illuminate\Validation\Rule;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 
 class CampaignStoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
+    /** Fields that are kept in the session while the user walks through the wizard. */
+    private const FIELDS = [
+        'name' => null,
+        'subject' => null,
+        'email_list_id' => null,
+        'template_id' => null,
+        'body' => null,
+        'track_click' => null,
+        'track_open' => null,
+        'sent_at' => null,
+        'send_when' => 'now',
+    ];
+
+    /** Fields that end up in the campaigns table. */
+    private const PERSISTED = [
+        'name',
+        'subject',
+        'email_list_id',
+        'template_id',
+        'body',
+        'track_click',
+        'track_open',
+        'sent_at',
+    ];
+
     public function authorize(): bool
     {
         return true;
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         $tab = $this->route('tab');
         $rules = [];
-        
-        $map = array_merge([
-            'name' => null,
-            'subject' => null,
-            'email_list_id' => null,
-            'template_id' => null,
-            'body' => null,
-            'track_click' => null,
-            'track_open' => null,
-            'sent_at' => null,
-            'send_when' => 'now',
-        ], $this->all());
 
-        // Regras básicas que se aplicam em todas as abas
-        // $basicRules = [
-        //     'name' => ['required', 'max:255'],
-        //     'subject' => ['required', 'max:40'],
-        //     'email_list_id' => ['required', 'exists:email_lists,id'],
-        //     'template_id' => ['required', 'exists:templates,id'],
-        //     'track_click' => ['sometimes', 'boolean'],
-        //     'track_open' => ['sometimes', 'boolean'],
-        // ];
+        // Only known fields are taken from the request.
+        $input = array_merge(self::FIELDS, $this->only(array_keys(self::FIELDS)));
 
         if (blank($tab)) {
-            // Aba Setup - apenas campos básicos
-            // $rules = $basicRules;
             $rules = [
                 'name' => ['required', 'max:255'],
                 'subject' => ['required', 'max:40'],
                 'email_list_id' => ['required', 'exists:email_lists,id'],
                 'template_id' => ['required', 'exists:templates,id'],
-                // 'track_click' => ['sometimes', 'boolean'],
-                // 'track_open' => ['sometimes', 'boolean'],
             ];
         }
 
-        if ($tab == 'template') {
-            // Aba Template - campos básicos + body
-            // $rules = array_merge($basicRules, [
-            //     'body' => ['required']
-            // ]);
-
+        if ($tab === 'template') {
             $rules = ['body' => ['required']];
         }
 
-        if ($tab == 'schedule') {
-            // Aba Schedule - campos básicos + regras de agendamento
-            // $rules = $basicRules;
-            if ($map['send_when']  == 'now') {
-                $map['sent_at'] = now()->format('Y-m-d');
-            } else if ($map['send_when'] == 'later') {
-                 $rules['sent_at'] = ['required', 'date', 'after:today'];
+        if ($tab === 'schedule') {
+            if ($input['send_when'] === 'now') {
+                $input['sent_at'] = now()->format('Y-m-d H:i:s');
+            } elseif ($input['send_when'] === 'later') {
+                $rules['sent_at'] = ['required', 'date', 'after:today'];
             } else {
-                $rules = ['send_when' => ['required']];
-            }
-
-            
-            // if (($map['send_when'] ?? null) == 'now') {
-            //     $map['sent_at'] = now()->format('Y-m-d H:i:s');
-            // } else if (($map['send_when'] ?? null) == 'later') {
-            //     $rules['sent_at'] = ['required', 'date', 'after:now'];
-            // } else {
-            //     $rules['send_when'] = ['required'];
-            // }
-        }
-
-        // Process session data
-        $session = session('campaigns::create', $map);
-        foreach ($map as $key => $value) {
-            if(!is_null($value)){
-                $session[$key] = $value;
+                $rules['send_when'] = ['required', 'in:now,later'];
             }
         }
 
-
-        foreach ($map as $key => $value) {
-            $newValue = data_get($session, $key);
-            if ($key == 'track_click' || $key == 'track_open') {
-                $session[$key] = $newValue;
-            } else if (filled($newValue)) {
-                $session[$key] = $newValue;
-            }
-        }
-
-        // Preencher body do template se necessário
-        if (($templateId = $session['template_id']) && blank($session['body'])) {
-            $template = Template::query()->find($templateId);
-            $session['body'] = $template?->body;
-        }
-
-
-
-        // $templateId = $session['template_id'] ?? null;
-        // if (($templateId) && blank($session['body'] ?? null)) {
-        //     $template = Template::query()->find($templateId);
-        //     if ($template) {
-        //         $session['body'] = $template?->body;
-        //     }
-        // }
-
-        session()->put('campaigns::create', $session);
+        $this->syncSession($input);
 
         return $rules;
     }
 
     /**
-     * Get custom attributes for validator errors.
+     * Merge the submitted values into the wizard state stored in the session.
      */
+    private function syncSession(array $input): void
+    {
+        $session = array_merge(self::FIELDS, session('campaigns::create', []));
+
+        foreach ($input as $key => $value) {
+            if (filled($value)) {
+                $session[$key] = $value;
+            }
+        }
+
+        // Pre-fill the body with the chosen template the first time.
+        if (filled($session['template_id']) && blank($session['body'])) {
+            $session['body'] = Template::query()->find($session['template_id'])?->body;
+        }
+
+        session()->put('campaigns::create', $session);
+    }
+
     public function attributes(): array
     {
         return [
@@ -142,51 +108,27 @@ class CampaignStoreRequest extends FormRequest
     }
 
     /**
-     * Get the validated data from the request.
+     * The campaign data collected so far, ready to be persisted.
      */
     public function getData(): array
     {
-        $session = session()->get('campaigns::create', []);
-        
-        // Remover campos temporários
-        unset($session['_token']);
-        unset($session['send_when']);
-        
-        // Garantir valores booleanos
-        $session['track_click'] = (bool) ($session['track_click'] ?? false);
-        $session['track_open'] = (bool) ($session['track_open'] ?? false);
-        
-        // Garantir que sent_at tenha valor padrão se não definido
-        if (empty($session['sent_at']) && ($session['send_when'] ?? null) == 'now') {
-            $session['sent_at'] = now()->format('Y-m-d H:i:s');
-        }
+        $data = Arr::only(session('campaigns::create', []), self::PERSISTED);
 
-        return $session;
+        $data['track_click'] = (bool) ($data['track_click'] ?? false);
+        $data['track_open'] = (bool) ($data['track_open'] ?? false);
+
+        return $data;
     }
 
     /**
-     * Determine where to redirect after validation.
+     * Where to go after each step of the wizard.
      */
     public function getToRoute(): string
     {
-        $tab = $this->route('tab');
-        
-        if (blank($tab)) {
-            // Veio da aba Setup, vai para Template
-            return route('campaigns.create', ['tab' => 'template']);
-        }
-
-        if ($tab === 'template') {
-            // Veio da aba Template, vai para Schedule
-            return route('campaigns.create', ['tab' => 'schedule']);
-        }
-
-        if ($tab === 'schedule') {
-            // Veio da aba Schedule, vai para lista de campaigns
-            return route('campaigns.index');
-        }
-
-        // Fallback
-        return route('campaigns.create', ['tab' => 'template']);
+        return match ($this->route('tab')) {
+            'template' => route('campaigns.create', ['tab' => 'schedule']),
+            'schedule' => route('campaigns.index'),
+            default => route('campaigns.create', ['tab' => 'template']),
+        };
     }
 }

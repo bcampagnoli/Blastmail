@@ -11,7 +11,7 @@ class Template extends Model
     use HasFactory;
     use SoftDeletes;
 
-     protected $fillable = [
+    protected $fillable = [
         'name',
         'body',
     ];

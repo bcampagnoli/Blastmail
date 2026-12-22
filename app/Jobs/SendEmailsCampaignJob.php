@@ -2,13 +2,10 @@
 
 namespace App\Jobs;
 
-use App\Mail\EmailCampaign;
 use App\Models\Campaign;
-use App\Models\CampaignMail;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\SerializesModels;
-
 
 class SendEmailsCampaignJob implements ShouldQueue
 {
@@ -19,8 +16,7 @@ class SendEmailsCampaignJob implements ShouldQueue
      */
     public function __construct(
         public Campaign $campaign
-    )
-    {
+    ) {
         //
     }
 
@@ -32,6 +28,6 @@ class SendEmailsCampaignJob implements ShouldQueue
         foreach ($this->campaign->emailList->subscribers as $subscriber) {
             SendEmailCampaignJob::dispatch($this->campaign, $subscriber);
         }
-        
+
     }
 }

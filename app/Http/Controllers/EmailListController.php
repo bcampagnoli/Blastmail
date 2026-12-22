@@ -4,120 +4,101 @@ namespace App\Http\Controllers;
 
 use App\Models\EmailList;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class EmailListController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        $search = request()->search;
+        $search = request()->get('search');
         $withTrashed = request()->get('withTrashed', false);
-        
+
         $emailLists = EmailList::query()
             ->withCount('subscribers')
-            ->when($search, 
-                fn(Builder $query) => $query
-                    ->where('title', 'like', "%$search%")
-                    ->orWhere('id', '=', $search)
-            )
+            ->when($search, fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                ->where('title', 'like', "%{$search}%")
+                ->orWhere('id', '=', $search)
+            ))
             ->paginate(5)
-            ->appends(compact('search','withTrashed'));
-        
+            ->appends(compact('search', 'withTrashed'));
+
         return view('email-list.index', [
             'emailLists' => $emailLists,
             'search' => $search,
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('email-list.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $request->validate([
             'title' => ['required', 'max:255'],
-            'file' => ['required', 'file', 'mimetypes:text/plain,text/csv']
+            'file' => ['required', 'file', 'mimetypes:text/plain,text/csv'],
         ]);
 
-        $emails = $this->getEmailsFromCsvFile($request->file('file'));
+        $subscribers = $this->getSubscribersFromCsvFile($request->file('file'));
 
-        DB::transaction(function () use ($request, $emails) {
+        if (empty($subscribers)) {
+            throw ValidationException::withMessages([
+                'file' => __('The file does not contain any valid "Name;Email" line.'),
+            ]);
+        }
+
+        DB::transaction(function () use ($request, $subscribers) {
             $emailList = EmailList::query()->create([
-                'title' => $request->title
+                'title' => $request->title,
             ]);
 
-            $emailList->subscribers()->createMany($emails);
+            $emailList->subscribers()->createMany($subscribers);
         });
 
         return to_route('email-list.index');
     }
 
-    private function getEmailsFromCsvFile(UploadedFile $file)
+    /**
+     * Read a "Name;Email" CSV file, skipping the header, malformed lines,
+     * invalid e-mails and duplicates.
+     *
+     * @return array<int, array{name: string, email: string}>
+     */
+    private function getSubscribersFromCsvFile(UploadedFile $file): array
     {
-        $fileHandle = fopen($file->getRealPath(), 'r');
-        $items = [];
+        $handle = fopen($file->getRealPath(), 'r');
+        $subscribers = [];
 
-        while (($row = fgetcsv($fileHandle, null, ';')) !== false) {
-            if ($row[0] == 'Name' && $row[1] == 'Email') {
+        while (($row = fgetcsv($handle, null, ';', '"', '\\')) !== false) {
+            $name = trim($row[0] ?? '');
+            $email = mb_strtolower(trim($row[1] ?? ''));
+
+            if (! filter_var($email, FILTER_VALIDATE_EMAIL) || isset($subscribers[$email])) {
                 continue;
             }
 
-            $items[] = [
-                'name' => $row[0],
-                'email' => $row[1],
+            $subscribers[$email] = [
+                'name' => $name !== '' ? $name : $email,
+                'email' => $email,
             ];
         }
 
-        fclose($fileHandle);
+        fclose($handle);
 
-        return $items;
+        return array_values($subscribers);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(EmailList $emailList)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(EmailList $emailList)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, EmailList $emailList)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(EmailList $emailList)
     {
-        $emailList->subscribers()->delete();
-        $emailList->delete();
-        
+        DB::transaction(function () use ($emailList) {
+            $emailList->subscribers()->delete();
+            $emailList->delete();
+        });
+
         return to_route('email-list.index');
     }
 }

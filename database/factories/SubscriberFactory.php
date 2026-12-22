@@ -3,10 +3,11 @@
 namespace Database\Factories;
 
 use App\Models\EmailList;
+use App\Models\Subscriber;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Subscriber>
+ * @extends Factory<Subscriber>
  */
 class SubscriberFactory extends Factory
 {
@@ -15,7 +16,6 @@ class SubscriberFactory extends Factory
      *
      * @return array<string, mixed>
      */
-
     public function definition(): array
     {
         return [

@@ -10,10 +10,10 @@ class CampaignCreateSessionControl
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!str($request->header('referer'))->contains($request->route()->compiled->getStaticPrefix())) {
+        if (! str($request->header('referer'))->contains($request->route()->compiled->getStaticPrefix())) {
             session()->forget('campaigns::create');
-        } 
-    
+        }
+
         $session = session()->get('campaigns::create');
 
         $tab = $request->route('tab');
@@ -24,7 +24,7 @@ class CampaignCreateSessionControl
         if ($tab == 'schedule' && blank(data_get($session, 'body'))) {
             return to_route('campaigns.create', ['tab' => 'template']);
         }
-        
+
         return $next($request);
     }
 }

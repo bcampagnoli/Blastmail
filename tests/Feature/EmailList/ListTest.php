@@ -15,19 +15,19 @@ test('needs to be authenticated', function () {
 });
 
 test('it shoud be paginate', function () {
-    //Arrange
+    // Arrange
     /** @var Authenticatable $user */
     $user = User::factory()->create();
-    // cria um usuário
+    // create a user
     $this->actingAs($user);
-    //Faz o login no sistema
+    // Faz o login no sistema
     EmailList::factory()->count(40)->create();
 
-    //Act
+    // Act
     $response = $this->get(route('email-list.index'));
 
-    //Assert 
-    $response->assertViewHas('emailLists', function($list) {
+    // Assert
+    $response->assertViewHas('emailLists', function ($list) {
         expect($list)->toBeInstanceOf(LengthAwarePaginator::class);
         expect($list)->toHaveCount(5);
 
@@ -36,17 +36,17 @@ test('it shoud be paginate', function () {
 });
 
 test('it shoud be able to search a list', function () {
-    //Arrange
+    // Arrange
     login();
     EmailList::factory()->count(10)->create();
     EmailList::factory()->create(['title' => 'Title 1']);
     $emailList = EmailList::factory()->create(['title' => 'Title testing 2']);
 
-    //Act
+    // Act
     $response = $this->get(route('email-list.index', ['search' => 'testing 2']));
 
-    //Assert 
-    $response->assertViewHas('emailLists', function($list) use ($emailList) {
+    // Assert
+    $response->assertViewHas('emailLists', function ($list) use ($emailList) {
         expect($list)->toHaveCount(1);
         expect($list->first()->id)->toEqual($emailList->id);
 

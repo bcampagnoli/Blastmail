@@ -1,7 +1,7 @@
 <x-layouts.app>
     <x-slot name="header">
          <x-h2>
-            {{ __('Campaigns') }} >> {{ $campaign->name }} >> {{ __( str($what)->title()->toString ) }}
+            {{ __('Campaigns') }} >> {{ $campaign->name }} >> {{ __( str($what)->title()->toString() ) }}
         </x-h2>
     </x-slot>
 

@@ -13,21 +13,20 @@ class TemplateController extends Controller
      */
     public function index()
     {
-        $search = request()->get('search', null);
+        $search = request()->get('search');
         $withTrashed = request()->get('withTrashed', false);
-        
+
         return view('templates.index', [
             'templates' => Template::query()
-                ->when($withTrashed, fn(Builder $query) => $query->withTrashed())
-                ->when($search, 
-                    fn(Builder $query) => $query
-                        ->where('name', 'like', "%$search%")
-                        ->orWhere('id', '=', $search)
-                )
+                ->when($withTrashed, fn (Builder $query) => $query->withTrashed())
+                ->when($search, fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                    ->where('name', 'like', "%{$search}%")
+                    ->orWhere('id', '=', $search)
+                ))
                 ->paginate(5)
-                ->appends(compact('search','withTrashed')),
-                'search' => $search,
-                'withTrashed' => $withTrashed
+                ->appends(compact('search', 'withTrashed')),
+            'search' => $search,
+            'withTrashed' => $withTrashed,
         ]);
     }
 
@@ -46,13 +45,13 @@ class TemplateController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'body' => ['required']
+            'body' => ['required'],
         ]);
 
         Template::create($data);
 
         return to_route('templates.index')
-            ->with('message', __('Template successfuly create!'));
+            ->with('message', __('Template successfully created!'));
     }
 
     /**
@@ -78,14 +77,14 @@ class TemplateController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'body' => ['required']
+            'body' => ['required'],
         ]);
 
         $template->fill($data);
         $template->save();
 
         return back()
-            ->with('message', __('Template successfuly updated!'));
+            ->with('message', __('Template successfully updated!'));
     }
 
     /**
@@ -96,6 +95,6 @@ class TemplateController extends Controller
         $template->delete();
 
         return to_route('templates.index')
-            ->with('message', __('Template successfuly deleted!'));
+            ->with('message', __('Template successfully deleted!'));
     }
 }

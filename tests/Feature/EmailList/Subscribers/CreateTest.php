@@ -5,61 +5,61 @@ use App\Models\EmailList;
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\post;
 
-beforeEach(function(){
+beforeEach(function () {
     login();
     $this->emailList = EmailList::factory()->create();
     $this->route = route('subscribers.create', $this->emailList);
 });
 
-it('should be able to create a new subscriber', function(){
+it('should be able to create a new subscriber', function () {
     post($this->route, [
         'name' => 'Joe Doe',
-        'email' =>'joe@doe.com'
+        'email' => 'joe@doe.com',
     ])->assertRedirect(route('subscribers.index', $this->emailList));
 
     assertDatabaseHas('subscribers', [
         'email_list_id' => $this->emailList->id,
         'name' => 'Joe Doe',
-        'email' => 'joe@doe.com'
+        'email' => 'joe@doe.com',
     ]);
 });
 
-test('name should be required', function(){
+test('name should be required', function () {
     post($this->route, [
         'name' => null,
-        'email' =>'joe@doe.com'
+        'email' => 'joe@doe.com',
     ])
-    -> assertSessionHasErrors(['name' => __('validation.required', ['attribute' => 'name'])]);
+        ->assertSessionHasErrors(['name' => __('validation.required', ['attribute' => 'name'])]);
 });
 
-test('name should have a max of 255 characters', function(){
+test('name should have a max of 255 characters', function () {
     post($this->route, [
         'name' => str_repeat('*', 256),
-        'email' =>'joe@doe.com'
+        'email' => 'joe@doe.com',
     ])
-    -> assertSessionHasErrors(['name' => __('validation.max.string', ['attribute' => 'name', 'max' => 255])]);
+        ->assertSessionHasErrors(['name' => __('validation.max.string', ['attribute' => 'name', 'max' => 255])]);
 });
 
-test('email should be required', function(){
+test('email should be required', function () {
     post($this->route, [
         'name' => 'Joe Doe',
-        'email' => null
+        'email' => null,
     ])
-    -> assertSessionHasErrors(['email' => __('validation.required', ['attribute' => 'email'])]);
+        ->assertSessionHasErrors(['email' => __('validation.required', ['attribute' => 'email'])]);
 });
 
-test('email should be an email', function(){
+test('email should be an email', function () {
     post($this->route, [
         'email' => 'not-an-email',
     ])
-    ->assertSessionHasErrors(['email' => __('validation.email', ['attribute' => 'email'])]);
+        ->assertSessionHasErrors(['email' => __('validation.email', ['attribute' => 'email'])]);
 });
 
-test('email should have a max of 255 characters', function(){
+test('email should have a max of 255 characters', function () {
     post($this->route, [
-        'email' => str_repeat('a', 256) . '@email.com',
+        'email' => str_repeat('a', 256).'@email.com',
     ])
-    -> assertSessionHasErrors(['email' => __('validation.max.string', ['attribute' => 'email', 'max' => 255])]);
+        ->assertSessionHasErrors(['email' => __('validation.max.string', ['attribute' => 'email', 'max' => 255])]);
 });
 
-test('email should be a unique inside an email list', function(){})->todo();
+test('email should be a unique inside an email list', function () {})->todo();

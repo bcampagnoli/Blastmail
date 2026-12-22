@@ -2,11 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\EmailList;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Process\FakeProcessResult;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\EmailList>
+ * @extends Factory<EmailList>
  */
 class EmailListFactory extends Factory
 {
@@ -18,7 +18,7 @@ class EmailListFactory extends Factory
     public function definition(): array
     {
         return [
-            'title' => fake()->title
+            'title' => fake()->title,
         ];
     }
 }

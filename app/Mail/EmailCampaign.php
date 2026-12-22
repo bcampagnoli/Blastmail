@@ -2,33 +2,24 @@
 
 namespace App\Mail;
 
+use App\Models\Campaign;
+use App\Models\CampaignMail;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use App\Models\Campaign;
-use App\Models\CampaignMail;
+use Illuminate\Support\Facades\URL;
 
 class EmailCampaign extends Mailable
 {
     use Queueable, SerializesModels;
 
-    /**
-     * Create a new message instance.
-     */
     public function __construct(
         public Campaign $campaign,
         public CampaignMail $mail
-    )
-    {
-        //
-    }
+    ) {}
 
-    /**
-     * Get the message envelope.
-     */
     public function envelope(): Envelope
     {
         return new Envelope(
@@ -36,42 +27,39 @@ class EmailCampaign extends Mailable
         );
     }
 
-    /**
-     * Get the message content definition.
-     */
     public function content(): Content
     {
         return new Content(
             markdown: 'mail.email-campaign',
             with: [
-                'body' => $this->getBody()
+                'body' => $this->getBody(),
+                'openingsUrl' => URL::signedRoute('tracking.openings', ['mail' => $this->mail]),
             ]
         );
     }
 
-    public function getBody()
+    /**
+     * Replace every link in the campaign body with a signed tracking link
+     * that redirects to the original destination.
+     */
+    public function getBody(): string
     {
-        $body = $this->campaign->body;
-        
-        $pattern = '#href="([^"]*)"#';
-        preg_match_all($pattern, $body, $matches);
-        
-        foreach($matches[1] as $index => $oldValue){
-            $newValue = 'href="' . route('tracking.clicks', [
-                'mail' => $this->mail, 
-                'f' => $oldValue
-            ]) . '"';
-            $body = str_replace($matches[0][$index], $newValue, $body);
+        $body = (string) $this->campaign->body;
+
+        if (! $this->campaign->track_click) {
+            return $body;
         }
-        
-        return $body;
+
+        return preg_replace_callback(
+            '#href="([^"]*)"#',
+            fn (array $match) => 'href="'.e(URL::signedRoute('tracking.clicks', [
+                'mail' => $this->mail,
+                'f' => html_entity_decode($match[1]),
+            ])).'"',
+            $body
+        );
     }
 
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
-     */
     public function attachments(): array
     {
         return [];
