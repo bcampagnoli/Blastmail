@@ -15,18 +15,18 @@ class TemplateController extends Controller
     {
         $search = request()->get('search');
         $withTrashed = request()->get('withTrashed', false);
-        
+
         return view('templates.index', [
             'templates' => Template::query()
-                ->when($withTrashed, fn(Builder $query) => $query->withTrashed())
+                ->when($withTrashed, fn (Builder $query) => $query->withTrashed())
                 ->when($search, fn (Builder $query) => $query->where(fn (Builder $query) => $query
                     ->where('name', 'like', "%{$search}%")
                     ->orWhere('id', '=', $search)
                 ))
                 ->paginate(5)
-                ->appends(compact('search','withTrashed')),
-                'search' => $search,
-                'withTrashed' => $withTrashed
+                ->appends(compact('search', 'withTrashed')),
+            'search' => $search,
+            'withTrashed' => $withTrashed,
         ]);
     }
 
@@ -45,7 +45,7 @@ class TemplateController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'body' => ['required']
+            'body' => ['required'],
         ]);
 
         Template::create($data);
@@ -77,7 +77,7 @@ class TemplateController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'body' => ['required']
+            'body' => ['required'],
         ]);
 
         $template->fill($data);

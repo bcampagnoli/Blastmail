@@ -20,23 +20,20 @@ class SendEmailCampaignJob implements ShouldQueue
     public function __construct(
         public Campaign $campaign,
         public Subscriber $subscriber
-    )
-    {
-        
-    }
+    ) {}
 
     /**
      * Execute the job.
      */
     public function handle(): void
     {
-        
+
         $mail = CampaignMail::query()
-        ->create([
-            'campaign_id' => $this->campaign->id,
-            'subscriber_id' => $this->subscriber->id,
-            'sent_at' => $this->campaign->sent_at,
-        ]);
+            ->create([
+                'campaign_id' => $this->campaign->id,
+                'subscriber_id' => $this->subscriber->id,
+                'sent_at' => $this->campaign->sent_at,
+            ]);
 
         $email = (new EmailCampaign($this->campaign, $mail))->delay($this->campaign->sent_at);
 

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Mail;
 
 use function Pest\Laravel\assertDatabaseHas;
 
-test('making sure that a job is created for each one of the subscribers', function(){
+test('making sure that a job is created for each one of the subscribers', function () {
     Bus::fake();
     Template::factory()->create();
     $emailList = EmailList::factory()->has(Subscriber::factory()->count(3))->create();
@@ -25,24 +25,24 @@ test('making sure that a job is created for each one of the subscribers', functi
     Bus::assertDispatchedTimes(SendEmailCampaignJob::class, 3);
     Bus::assertDispatched(
         SendEmailCampaignJob::class,
-        function(SendEmailCampaignJob $job) use($campaign){
+        function (SendEmailCampaignJob $job) use ($campaign) {
             expect($job->campaign->id)->toBe($campaign->id);
-            
+
             return true;
         }
     );
 });
 
-test('when a campaign is set to send now an email should be send right a way', function(){
+test('when a campaign is set to send now an email should be send right a way', function () {
     Mail::fake();
-    
+
     Template::factory()->create();
     $emailList = EmailList::factory()->has(Subscriber::factory()->count(3))->create();
     $campaign = Campaign::factory()->for($emailList)->create(['sent_at' => now()->format('Y-m-d')]);
     $subscriber = $emailList->subscribers->first();
 
     SendEmailCampaignJob::dispatch($campaign, $subscriber);
-    Mail::assertQueued(EmailCampaign::class, function(EmailCampaign $mail) use ($subscriber, $campaign){
+    Mail::assertQueued(EmailCampaign::class, function (EmailCampaign $mail) use ($subscriber, $campaign) {
         expect($mail->delay->eq($campaign->sent_at->format('Y-m-d')))->toBeTrue();
         expect($mail->hasTo($subscriber->email, $subscriber->name))->toBeTrue();
 
@@ -50,9 +50,9 @@ test('when a campaign is set to send now an email should be send right a way', f
     });
 });
 
-test('when dispatching the job to send the email we should create a CampaignMail record', function(){
+test('when dispatching the job to send the email we should create a CampaignMail record', function () {
     Mail::fake();
-    
+
     Template::factory()->create();
     $emailList = EmailList::factory()->has(Subscriber::factory()->count(3))->create();
     $campaign = Campaign::factory()->for($emailList)->create(['sent_at' => now()->format('Y-m-d')]);
@@ -67,9 +67,9 @@ test('when dispatching the job to send the email we should create a CampaignMail
     ]);
 });
 
-test('when a campaign is set to send later the email should be schedule to be sent in the given date', function(){
+test('when a campaign is set to send later the email should be schedule to be sent in the given date', function () {
     Mail::fake();
-    
+
     Template::factory()->create();
     $emailList = EmailList::factory()->has(Subscriber::factory()->count(3))->create();
     $campaign = Campaign::factory()->for($emailList)->create(['sent_at' => now()->addDays(2)->format('Y-m-d')]);
@@ -77,7 +77,7 @@ test('when a campaign is set to send later the email should be schedule to be se
 
     SendEmailCampaignJob::dispatch($campaign, $subscriber);
 
-     Mail::assertQueued(EmailCampaign::class, function(EmailCampaign $mail) use ($subscriber, $campaign){
+    Mail::assertQueued(EmailCampaign::class, function (EmailCampaign $mail) use ($subscriber, $campaign) {
         expect($mail->delay->eq($campaign->sent_at->format('Y-m-d')))->toBeTrue();
         expect($mail->hasTo($subscriber->email, $subscriber->name))->toBeTrue();
 

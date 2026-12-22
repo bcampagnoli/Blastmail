@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Campaign;
 use App\Models\CampaignMail;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class CampaignMailSeeder extends Seeder
@@ -15,10 +14,12 @@ class CampaignMailSeeder extends Seeder
     public function run(): void
     {
         Campaign::query()->with('emailList.subscribers')->get()
-            ->each(function(Campaign $campaign){
-                if (!$campaign->emailList) return;
-                
-                foreach($campaign->emailList->subscribers as $subscriber) {
+            ->each(function (Campaign $campaign) {
+                if (! $campaign->emailList) {
+                    return;
+                }
+
+                foreach ($campaign->emailList->subscribers as $subscriber) {
                     CampaignMail::factory()->create([
                         'campaign_id' => $campaign->id,
                         'subscriber_id' => $subscriber->id,

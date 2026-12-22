@@ -10,7 +10,7 @@ class Subscriber extends Model
 {
     use HasFactory;
     use SoftDeletes;
-    
+
     protected $fillable = ['name', 'email', 'email_list_id'];
 
     public function emailList()
@@ -18,5 +18,3 @@ class Subscriber extends Model
         return $this->belongsTo(EmailList::class);
     }
 }
-
-

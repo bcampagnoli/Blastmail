@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Subscriber;
 use App\Models\Template;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -8,21 +7,21 @@ use Illuminate\Support\Facades\Auth;
 use function Pest\Laravel\get;
 use function Pest\Laravel\getJson;
 
-beforeEach(function(){
+beforeEach(function () {
     login();
 });
 
-it('only logged users can access templates', function(){
+it('only logged users can access templates', function () {
     Auth::logout();
     getJson(route('templates.index'))
         ->assertUnauthorized();
 });
 
-it('should be possible see the entire list of templates', function(){
+it('should be possible see the entire list of templates', function () {
     Template::factory()->count(5)->create();
 
     get(route('templates.index'))
-        ->assertViewHas('templates', function($value){
+        ->assertViewHas('templates', function ($value) {
             expect($value)
                 ->count(5);
 
@@ -30,13 +29,13 @@ it('should be possible see the entire list of templates', function(){
         });
 });
 
-it('should be able to search a template by name', function(){
+it('should be able to search a template by name', function () {
     Template::factory()->count(5)->create();
     Template::factory()->create(['name' => 'Charlie Smith']);
 
     // Filter by e-mail
     get(route('templates.index', ['search' => 'Charlie']))
-        ->assertViewHas('templates', function($value){
+        ->assertViewHas('templates', function ($value) {
             expect($value)
                 ->count(1);
 
@@ -49,13 +48,13 @@ it('should be able to search a template by name', function(){
         });
 });
 
-it('shoud be able to search by id', function(){
+it('shoud be able to search by id', function () {
     Template::factory()->count(5)->create(['name' => 'Joe Doe']);
     Template::factory()->count(5)->create(['name' => 'Jane Doe']);
 
     // Filter by id
     get(route('templates.index', ['search' => 2]))
-        ->assertViewHas('templates', function($value){
+        ->assertViewHas('templates', function ($value) {
             expect($value)
                 ->toHaveCount(1);
 
@@ -68,12 +67,12 @@ it('shoud be able to search by id', function(){
         });
 });
 
-it('should be able to show deleted records', function(){
+it('should be able to show deleted records', function () {
     Template::factory()->create(['deleted_at' => now()]);
     Template::factory()->create();
 
     get(route('templates.index'))
-        ->assertViewHas('templates', function($value){
+        ->assertViewHas('templates', function ($value) {
             expect($value)
                 ->count(1);
 
@@ -81,7 +80,7 @@ it('should be able to show deleted records', function(){
         });
 
     get(route('templates.index', ['withTrashed' => 1]))
-        ->assertViewHas('templates', function($value){
+        ->assertViewHas('templates', function ($value) {
             expect($value)
                 ->count(2);
 
@@ -89,11 +88,11 @@ it('should be able to show deleted records', function(){
         });
 });
 
-it('should be paginated', function(){
+it('should be paginated', function () {
     Template::factory()->count(30)->create();
 
     get(route('templates.index'))
-        ->assertViewHas('templates', function($value){
+        ->assertViewHas('templates', function ($value) {
             expect($value)->count(5);
             expect($value)->toBeInstanceOf(LengthAwarePaginator::class);
 

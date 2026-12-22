@@ -3,12 +3,12 @@
 namespace Database\Factories;
 
 use App\Models\Campaign;
+use App\Models\CampaignMail;
 use App\Models\Subscriber;
-use DateTime;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\CampaignMail>
+ * @extends Factory<CampaignMail>
  */
 class CampaignMailFactory extends Factory
 {
@@ -24,7 +24,7 @@ class CampaignMailFactory extends Factory
             'subscriber_id' => Subscriber::factory(),
             'sent_at' => fake()->dateTime(),
             'clicks' => fake()->numberBetween(0, 10),
-            'openings' => fake()->numberBetween(0, 10)
+            'openings' => fake()->numberBetween(0, 10),
         ];
     }
 }

@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\EmailList;
 use App\Models\Subscriber;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class EmailListSeeder extends Seeder
@@ -15,9 +14,9 @@ class EmailListSeeder extends Seeder
     public function run(): void
     {
         EmailList::factory()->count(50)->create()
-            ->each(function(EmailList $list){
+            ->each(function (EmailList $list) {
                 Subscriber::factory()
-                    ->count(rand(50,200))
+                    ->count(rand(50, 200))
                     ->create(['email_list_id' => $list->id]);
             });
     }

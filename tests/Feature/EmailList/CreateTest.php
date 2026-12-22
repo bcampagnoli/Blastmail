@@ -1,7 +1,5 @@
 <?php
 
-use App\Models\User;
-use GuzzleHttp\Psr7\UploadedFile;
 use Illuminate\Http\UploadedFile as HttpUploadedFile;
 
 pest()->group('email-list');
@@ -16,7 +14,7 @@ test('title should be required', function () {
 
 test('title should have a max of 255 characters', function () {
     $this->post(route('email-list.create'), ['title' => str_repeat('*', 256)])
-            ->assertSessionHasErrors(['title']);
+        ->assertSessionHasErrors(['title']);
 });
 
 test('file should be required', function () {
@@ -30,7 +28,7 @@ test('it should be able create an email list', function () {
     $data = [
         'title' => 'Email List Test',
         'file' => HttpUploadedFile::fake()->createWithContent(
-            'sample_names.csv', 
+            'sample_names.csv',
             <<<'CSV'
                 Name;Email
                 Joe Doe;joe@doe.com
@@ -51,7 +49,7 @@ test('it should be able create an email list', function () {
     $this->assertDatabaseHas('subscribers', [
         'email_list_id' => 1,
         'name' => 'Joe Doe',
-        'email' => 'joe@doe.com'
+        'email' => 'joe@doe.com',
     ]);
 });
 
