@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\EmailList;
 use App\Models\Subscriber;
 
 use function Pest\Laravel\assertSoftDeleted;
@@ -17,4 +18,17 @@ it('shoud be able to delete a subscriber from a list', function(){
     assertSoftDeleted('subscribers', [
         'id' => $subscriber->id,
     ]);
+});
+
+it('should not delete a subscriber through another list', function(){
+    login();
+    $subscriber = Subscriber::factory()->create();
+    $otherList = EmailList::factory()->create();
+
+    delete(route('subscribers.destroy',[
+        'emailList' => $otherList,
+        'subscriber' => $subscriber
+    ]))->assertNotFound();
+
+    expect($subscriber->refresh()->trashed())->toBeFalse();
 });

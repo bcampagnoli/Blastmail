@@ -31,7 +31,7 @@ test('all the data should be filled before entering the tab schedule', function(
     get($this->route, ['referer' => $this->route])
         ->assertOk();
 
-    session()->forget('campaigns.create');
+    session()->forget('campaigns::create');
 
     get($this->route, ['referer' => $this->route])
         ->assertRedirect(route('campaigns.create'));
@@ -41,7 +41,7 @@ test('when sending now it should just create the campaign', function(){
     post($this->route, ['send_when' => 'now'])
         ->assertSessionHasNoErrors();
 
-    assertDatabaseCount('campaigns.create', 1);
+    assertDatabaseCount('campaigns', 1);
 });
 
 test('when sending later the send at should be required', function(){
@@ -55,7 +55,7 @@ test('campaign should be created when sending later', function(){
             'sent_at' => __('validation.after', ['attribute' => 'sent at', 'date' => 'today'])
         ]);
 
-    assertDatabaseCount('campaigns.create', 1);
+    assertDatabaseCount('campaigns', 1);
 });
 
 test('sent_at should be in the future', function(){
@@ -72,4 +72,19 @@ test('checking if the job is being queued', function(){
 test('after everything we should redirect to campaign index route', function(){
     post($this->route, ['send_when' => 'now'])
         ->assertRedirect(route('campaigns.index'));
+});
+
+test('the campaign keeps the tracking options and the schedule date', function(){
+    $sentAt = now()->addDays(6)->startOfDay();
+
+    post($this->route, ['send_when' => 'later', 'sent_at' => $sentAt->format('Y-m-d')])
+        ->assertSessionHasNoErrors();
+
+    $campaign = \App\Models\Campaign::query()->sole();
+
+    expect($campaign)
+        ->track_click->toBeTrue()
+        ->track_open->toBeTrue()
+        ->sent_at->toDateString()->toBe($sentAt->toDateString())
+        ->body->toBe($this->template->body);
 });

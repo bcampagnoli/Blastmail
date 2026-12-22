@@ -10,6 +10,7 @@ use function Pest\Laravel\get;
 
 beforeEach(function(){
     login();
+    $template = Template::factory()->create();
     $emailList = EmailList::factory()->has(Subscriber::factory()->count(3))->create();
     $this->campaign = Campaign::factory()->for($emailList)->create(['body' => $template->body, 'sent_at' => now()->format('Y-m-d')]);
 
@@ -37,7 +38,7 @@ it('should show all the statistics for the given campaign', function(){
             '67%', 'Open Rate',
             12, 'Clicks',
             2, 'Unique Clicks', 
-            '67%', 'Clicks Rate'
+            '67%', 'Click Rate'
         ]);
     
 });

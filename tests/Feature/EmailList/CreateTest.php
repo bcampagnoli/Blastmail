@@ -26,7 +26,7 @@ test('file should be required', function () {
 test('it should be able create an email list', function () {
     $this->withoutExceptionHandling();
 
-    // Arrange - Os dados do teste
+    // Arrange
     $data = [
         'title' => 'Email List Test',
         'file' => HttpUploadedFile::fake()->createWithContent(
@@ -38,10 +38,10 @@ test('it should be able create an email list', function () {
         ),
     ];
 
-    //Act - A ação do teste
+    // Act
     $request = $this->post(route('email-list.create'), $data);
 
-    //Assert - a verificação do resultado do request
+    // Assert
     $request->assertRedirectToRoute('email-list.index');
 
     $this->assertDatabaseHas('email_lists', [
@@ -53,4 +53,31 @@ test('it should be able create an email list', function () {
         'name' => 'Joe Doe',
         'email' => 'joe@doe.com'
     ]);
+});
+
+test('invalid lines of the csv file should be ignored', function () {
+    $this->post(route('email-list.create'), [
+        'title' => 'Email List Test',
+        'file' => HttpUploadedFile::fake()->createWithContent(
+            'sample_names.csv',
+            <<<'CSV'
+                Name;Email
+                Joe Doe;joe@doe.com
+                Broken line
+                Invalid;not-an-email
+                Joe Again;JOE@doe.com
+                CSV
+        ),
+    ])->assertRedirectToRoute('email-list.index');
+
+    $this->assertDatabaseCount('subscribers', 1);
+});
+
+test('a csv file without any valid line should be rejected', function () {
+    $this->post(route('email-list.create'), [
+        'title' => 'Email List Test',
+        'file' => HttpUploadedFile::fake()->createWithContent('sample_names.csv', "Name;Email\nBroken line"),
+    ])->assertSessionHasErrors(['file']);
+
+    $this->assertDatabaseCount('email_lists', 0);
 });

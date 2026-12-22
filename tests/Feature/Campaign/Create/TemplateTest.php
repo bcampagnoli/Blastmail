@@ -24,7 +24,7 @@ beforeEach(function () {
 });
 
 test('when submiting the form with a body it should be redirect to the schedule tab', function(){
-    post(route('campaigns.create'), ['body' => 'algum body'])
+    post($this->route, ['body' => 'algum body'])
         ->assertRedirect(route('campaigns.create', ['tab' => 'schedule']));
 });
 
@@ -32,11 +32,11 @@ test('when submiting the form with a body the session should be updated to the b
     post($this->route, ['body' => 'algum body'])
         ->assertSessionHasNoErrors();
 
-        expect(session('campaigns.create')['body'])->toBe('algum body');
+        expect(session('campaigns::create')['body'])->toBe('algum body');
 });
 
 test('if the data is not filled we need to redirect back to setup', function(){
-    session()->forget('campaigns.create');
+    session()->forget('campaigns::create');
     get($this->route)
         ->assertRedirect(route('campaigns.create'));
 });

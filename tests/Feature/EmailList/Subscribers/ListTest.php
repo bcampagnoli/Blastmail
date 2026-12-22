@@ -46,7 +46,7 @@ it('should be able to search a subscribers', function(){
         'email_list_id' => $this->emailList->id
     ]);
 
-    // Teste filtrando por e-mail
+    // Filter by e-mail
     get(route('subscribers.index', ['emailList' => $this->emailList, 'search' => 'joe']))
         ->assertViewHas('subscribers', function($value){
             expect($value)
@@ -60,7 +60,7 @@ it('should be able to search a subscribers', function(){
             return true;
         });
 
-    // Teste filtrando por nome 
+    // Filter by name
     get(route('subscribers.index', ['emailList' => $this->emailList, 'search' => 'smith']))
         ->assertViewHas('subscribers', function($value){
             expect($value)
@@ -88,7 +88,7 @@ it('shoud be able to search by id', function(){
         'email_list_id' => $this->emailList->id
     ]);
 
-    // Teste filtrando por id 
+    // Filter by id
     get(route('subscribers.index', ['emailList' => $this->emailList, 'search' => 2]))
         ->assertViewHas('subscribers', function($value){
             expect($value)
@@ -131,6 +131,18 @@ it('should be paginated', function(){
         ->assertViewHas('subscribers', function($value){
             expect($value)->count(15);
             expect($value)->toBeInstanceOf(LengthAwarePaginator::class);
+
+            return true;
+        });
+});
+it('should not return subscribers from other lists when searching', function(){
+    Subscriber::factory()->create(['name' => 'Joe Doe', 'email_list_id' => $this->emailList->id]);
+    Subscriber::factory()->create(['name' => 'Joe Other', 'email' => 'joe@other.com']);
+
+    get(route('subscribers.index', ['emailList' => $this->emailList, 'search' => 'joe']))
+        ->assertViewHas('subscribers', function($value){
+            expect($value)->toHaveCount(1);
+            expect($value->first()->email_list_id)->toBe($this->emailList->id);
 
             return true;
         });

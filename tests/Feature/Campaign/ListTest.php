@@ -6,12 +6,10 @@ use function Pest\Laravel\getJson;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 
 
 beforeEach(function(){
-    uses(RefreshDatabase::class);
     login();
 });
 
@@ -37,8 +35,8 @@ it('should be able to search a campaign by name', function(){
     Campaign::factory()->count(5)->create();
     $campaign = Campaign::factory()->create(['name' => 'Jeremias Smith', 'deleted_at' => null]);
 
-    // Teste filtrando por e-mail
-    get(route('campaigns.index', ['search' => 'Charlie']))
+    // Filter by e-mail
+    get(route('campaigns.index', ['search' => 'Jeremias']))
         ->assertViewHas('campaigns', function($value) use ($campaign){
             expect($value)->count(1);
 
@@ -55,7 +53,7 @@ it('shoud be able to search by id', function(){
     Campaign::factory()->create(['name' => 'Joe Doe']);
     Campaign::factory()->create(['name' => 'Jane Doe', 'deleted_at' => null]);
 
-    // Teste filtrando por id 
+    // Filter by id
     get(route('campaigns.index', ['search' => 2]))
         ->assertViewHas('campaigns', function ($value) {
             expect($value)->count(1);

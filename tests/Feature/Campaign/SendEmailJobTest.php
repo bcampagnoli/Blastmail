@@ -42,7 +42,7 @@ test('when a campaign is set to send now an email should be send right a way', f
     $subscriber = $emailList->subscribers->first();
 
     SendEmailCampaignJob::dispatch($campaign, $subscriber);
-    Mail::assertQueued(EmailCampaign::class. function(EmailCampaign $mail) use ($subscriber, $campaign){
+    Mail::assertQueued(EmailCampaign::class, function(EmailCampaign $mail) use ($subscriber, $campaign){
         expect($mail->delay->eq($campaign->sent_at->format('Y-m-d')))->toBeTrue();
         expect($mail->hasTo($subscriber->email, $subscriber->name))->toBeTrue();
 
@@ -77,7 +77,7 @@ test('when a campaign is set to send later the email should be schedule to be se
 
     SendEmailCampaignJob::dispatch($campaign, $subscriber);
 
-     Mail::assertQueued(EmailCampaign::class. function(EmailCampaign $mail) use ($subscriber, $campaign){
+     Mail::assertQueued(EmailCampaign::class, function(EmailCampaign $mail) use ($subscriber, $campaign){
         expect($mail->delay->eq($campaign->sent_at->format('Y-m-d')))->toBeTrue();
         expect($mail->hasTo($subscriber->email, $subscriber->name))->toBeTrue();
 

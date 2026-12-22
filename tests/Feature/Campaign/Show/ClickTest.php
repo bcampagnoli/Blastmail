@@ -21,9 +21,9 @@ beforeEach(function(){
     )->create();
     $this->campaign = Campaign::factory()->for($emailList)->create(['sent_at' => now()->format('Y-m-d')]);
 
-    $this->mail1 = CampaignMail::query()->create(['clicks' => 0,'clicks' => 7,'campaign_id' => $this->campaign->id,'subscriber_id' => $emailList->subscribers[0]->id,'sent_at' => $this->campaign->sent_at]);
-    $this->mail2 = CampaignMail::query()->create(['clicks' => 23,'clicks' => 5,'campaign_id' => $this->campaign->id,'subscriber_id' => $emailList->subscribers[1]->id,'sent_at' => $this->campaign->sent_at]);
-    $this->mail3 = CampaignMail::query()->create(['clicks' => 54,'clicks' => 0,'campaign_id' => $this->campaign->id,'subscriber_id' => $emailList->subscribers[2]->id,'sent_at' => $this->campaign->sent_at]);
+    $this->mail1 = CampaignMail::query()->create(['openings' => 0,'clicks' => 7,'campaign_id' => $this->campaign->id,'subscriber_id' => $emailList->subscribers[0]->id,'sent_at' => $this->campaign->sent_at]);
+    $this->mail2 = CampaignMail::query()->create(['openings' => 23,'clicks' => 5,'campaign_id' => $this->campaign->id,'subscriber_id' => $emailList->subscribers[1]->id,'sent_at' => $this->campaign->sent_at]);
+    $this->mail3 = CampaignMail::query()->create(['openings' => 54,'clicks' => 0,'campaign_id' => $this->campaign->id,'subscriber_id' => $emailList->subscribers[2]->id,'sent_at' => $this->campaign->sent_at]);
 });
 
 it('should list all campaign mails and show the click on each mail', function(){
@@ -42,10 +42,6 @@ it('should list all campaign mails and show the click on each mail', function(){
 });
 
 it('should be possible to filter by name', function(){
-    //Isso aqui exibe as queries do teste
-    // DB::listen(function($q){
-    //     dump($q);
-    // });
     get(route('campaigns.show', ['campaign' => $this->campaign, 'what' => 'clicked', 'search' => 'Test']))
         ->assertViewHas('what', 'clicked')
         ->assertViewHas('query', function($query){

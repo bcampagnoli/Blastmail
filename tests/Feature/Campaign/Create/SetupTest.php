@@ -35,7 +35,7 @@ test('when saving we need to update campaigns::create session to have all the da
             'track_click' => true,
             'track_open' => true,
             'sent_at' => null,
-            'send_when' => null,
+            'send_when' => 'now',
         ]);
 });
 

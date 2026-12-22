@@ -34,7 +34,7 @@ it('should be able to search a template by name', function(){
     Template::factory()->count(5)->create();
     Template::factory()->create(['name' => 'Charlie Smith']);
 
-    // Teste filtrando por e-mail
+    // Filter by e-mail
     get(route('templates.index', ['search' => 'Charlie']))
         ->assertViewHas('templates', function($value){
             expect($value)
@@ -53,7 +53,7 @@ it('shoud be able to search by id', function(){
     Template::factory()->count(5)->create(['name' => 'Joe Doe']);
     Template::factory()->count(5)->create(['name' => 'Jane Doe']);
 
-    // Teste filtrando por id 
+    // Filter by id
     get(route('templates.index', ['search' => 2]))
         ->assertViewHas('templates', function($value){
             expect($value)

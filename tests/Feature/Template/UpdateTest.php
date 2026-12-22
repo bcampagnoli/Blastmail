@@ -22,7 +22,7 @@ it('should be able to update a template', function(){
         'body' =>'<span>Has changed</span>'
     ])
     ->assertRedirect()
-    ->assertSessionHas('message', __('Template successfuly updated!'));
+    ->assertSessionHas('message', __('Template successfully updated!'));
 
     assertDatabaseHas('templates', [
         'id' => $this->template->id,

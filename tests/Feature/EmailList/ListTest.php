@@ -18,7 +18,7 @@ test('it shoud be paginate', function () {
     //Arrange
     /** @var Authenticatable $user */
     $user = User::factory()->create();
-    // cria um usuário
+    // create a user
     $this->actingAs($user);
     //Faz o login no sistema
     EmailList::factory()->count(40)->create();

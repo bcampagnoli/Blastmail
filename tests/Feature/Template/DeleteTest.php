@@ -13,7 +13,7 @@ it('shoud be able to delete a template from a list', function(){
         'template' => $template
     ]))
     ->assertRedirectToRoute('templates.index')
-    ->assertSessionHas('message', __('Template successfuly deleted!'));
+    ->assertSessionHas('message', __('Template successfully deleted!'));
 
     assertSoftDeleted('templates', [
         'id' => $template->id,

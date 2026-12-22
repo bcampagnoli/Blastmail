@@ -53,7 +53,7 @@ function login(): User|Authenticatable
     /** @var User|Authenticatable $user */
     $user = User::factory()->create();
 
-    // força login no guard "web"
+    // log in using the "web" guard
     actingAs($user, 'web');
 
     return $user;
