@@ -1,6 +1,6 @@
 FROM php:8.3-cli
 
-# Instala dependências do sistema necessárias
+# System dependencies
 RUN apt-get update && apt-get install -y \
     unzip \
     git \
@@ -8,26 +8,22 @@ RUN apt-get update && apt-get install -y \
     libzip-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Instala extensões PHP comuns
+# PHP extensions (pdo_sqlite ships with the base image; pdo_mysql allows switching to MySQL)
 RUN docker-php-ext-install pdo pdo_mysql opcache zip
 
-# Copia config do Opcache
 COPY ./docker/php/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 
-# Instala Composer globalmente
+# Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
-# Copia os arquivos do projeto (primeiro só o composer.json)
-COPY composer.json composer.lock* /var/www/html/
 
 WORKDIR /var/www/html
 
-# Instala as dependências do Composer (se composer.lock existir)
-RUN if [ -f composer.lock ]; then composer install --no-dev --optimize-autoloader; \
-    else composer install --no-dev --optimize-autoloader --no-scripts; fi
+# Install dependencies first to take advantage of the layer cache.
+# This image is meant for local development, so dev dependencies (Pest, Pint...) are included.
+COPY composer.json composer.lock ./
+RUN composer install --no-interaction --no-scripts --no-autoloader --prefer-dist
 
-# Copia o restante dos arquivos do projeto
-COPY . /var/www/html/
-
-# Garante permissões adequadas
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+# Copy the application and build the autoloader
+COPY . .
+RUN composer dump-autoload --optimize \
+    && chown -R www-data:www-data storage bootstrap/cache
