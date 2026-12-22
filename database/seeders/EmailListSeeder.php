@@ -8,16 +8,21 @@ use Illuminate\Database\Seeder;
 
 class EmailListSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        EmailList::factory()->count(50)->create()
-            ->each(function (EmailList $list) {
-                Subscriber::factory()
-                    ->count(rand(50, 200))
-                    ->create(['email_list_id' => $list->id]);
-            });
+        $lists = [
+            'Newsletter Subscribers' => 180,
+            'Customers' => 120,
+            'Beta Testers' => 45,
+            'Webinar Attendees' => 75,
+            'Leads - Landing Page' => 150,
+            'Inactive Users' => 60,
+        ];
+
+        foreach ($lists as $title => $subscribers) {
+            EmailList::factory()
+                ->has(Subscriber::factory()->count($subscribers))
+                ->create(['title' => $title]);
+        }
     }
 }
