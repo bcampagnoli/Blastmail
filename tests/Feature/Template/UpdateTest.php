@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\Template;
+use Illuminate\Support\Js;
 
 use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\get;
 use function Pest\Laravel\put;
 
 beforeEach(function () {
@@ -52,4 +54,13 @@ test('body should be required', function () {
         'body' => null,
     ])
         ->assertSessionHasErrors(['body' => __('validation.required', ['attribute' => 'body'])]);
+});
+
+it('should safely pass a body with quotes and line breaks to the editor', function () {
+    $body = "<h1>What's new</h1>\n<p>It's \"great\"</p>";
+    $this->template->update(['body' => $body]);
+
+    get(route('templates.edit', $this->template))
+        ->assertOk()
+        ->assertSee(Js::from($body), false);
 });

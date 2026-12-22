@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-4">
-    <x-alert success :title="__('Your campaign is ready to be send!')" />
+    <x-alert success :title="__('Your campaign is ready to be sent!')" />
 
     <div class="space-y-2">
         <div>{{ __('From') }}: {{ config('mail.from.address')}}  </div>
